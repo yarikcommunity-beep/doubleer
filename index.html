@@ -1,0 +1,2031 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Doubleer - Тени Неукротимой Революции</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.7.0/p5.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pixi.js/7.3.2/pixi.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&amp;family=JetBrains+Mono:wght@400;700&amp;display=swap" rel="stylesheet"/>
+    <style>
+        :root {
+            --pure-black: #000000;
+            --pure-white: #ffffff;
+            --dark-gray: #333333;
+            --medium-gray: #666666;
+            --light-gray: #999999;
+            --dark-red: #8B0000; 
+            --mystical-aura: rgba(138, 43, 226, 0.6);
+            --aura-glow: rgba(255, 215, 0, 0.4); 
+        }
+        
+        body {
+            font-family: 'JetBrains Mono', monospace;
+            background: radial-gradient(ellipse at center, #0a0a1a 0%, var(--pure-black) 70%);
+            overflow-x: hidden;
+            cursor: crosshair;
+            perspective: 1000px; 
+        }
+        
+        .orbitron {
+            font-family: 'Orbitron', sans-serif;
+        }
+        
+        .white-glow {
+            text-shadow: 0 0 10px var(--pure-white), 0 0 20px var(--pure-white), 0 0 30px var(--pure-white);
+        }
+        
+        .star-field {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+        }
+        
+        .milky-way {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(ellipse 100% 30% at 20% 40%, rgba(255, 255, 255, 0.15) 0%, transparent 50%),
+                radial-gradient(ellipse 80% 20% at 80% 60%, rgba(200, 200, 255, 0.12) 0%, transparent 50%),
+                radial-gradient(ellipse 120% 25% at 50% 70%, rgba(150, 150, 255, 0.08) 0%, transparent 70%),
+                radial-gradient(ellipse 60% 15% at 10% 80%, rgba(255, 215, 0, 0.05) 0%, transparent 60%);
+            opacity: 0.7;
+            animation: milkyWayDrift 60s linear infinite, milkyWayPulse 20s ease-in-out infinite alternate;
+            pointer-events: none;
+        }
+        
+        @keyframes milkyWayDrift {
+            0% { transform: translateX(0) rotate(0deg); }
+            100% { transform: translateX(-5%) rotate(1deg); }
+        }
+        
+        @keyframes milkyWayPulse {
+            0% { opacity: 0.7; filter: brightness(1); }
+            100% { opacity: 0.9; filter: brightness(1.2); }
+        }
+        
+        .nebula-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            opacity: 0.5;
+        }
+        
+        .nebula {
+            position: absolute;
+            filter: blur(60px); 
+            animation: nebulaFloat 30s ease-in-out infinite, nebulaColorShift 15s ease-in-out infinite alternate, nebulaMorph 25s ease-in-out infinite;
+        }
+        
+        .nebula1 {
+            width: 500px;
+            height: 400px;
+            top: 10%;
+            left: 5%;
+            background: 
+                radial-gradient(ellipse 60% 70% at 20% 30%, rgba(138, 43, 226, 0.5) 0%, rgba(75, 0, 130, 0.3) 50%, transparent 80%),
+                radial-gradient(ellipse 80% 50% at 70% 60%, rgba(138, 43, 226, 0.3) 0%, rgba(147, 0, 255, 0.2) 60%, transparent 90%),
+                radial-gradient(ellipse 40% 60% at 50% 20%, rgba(75, 0, 130, 0.4) 0%, transparent 70%);
+            clip-path: polygon(0% 20%, 20% 0%, 50% 10%, 80% 0%, 100% 30%, 90% 60%, 70% 100%, 40% 90%, 10% 80%); 
+        }
+        
+        .nebula2 {
+            width: 600px;
+            height: 500px;
+            top: 50%;
+            right: 10%;
+            background: 
+                radial-gradient(ellipse 70% 80% at 30% 40%, rgba(255, 20, 147, 0.4) 0%, rgba(255, 105, 180, 0.2) 50%, transparent 80%),
+                radial-gradient(ellipse 50% 60% at 60% 70%, rgba(255, 20, 147, 0.3) 0%, rgba(199, 21, 133, 0.2) 60%, transparent 90%),
+                radial-gradient(ellipse 60% 40% at 80% 20%, rgba(255, 105, 180, 0.3) 0%, transparent 70%);
+            clip-path: polygon(10% 0%, 50% 20%, 90% 0%, 100% 40%, 80% 70%, 60% 100%, 30% 90%, 0% 60%);
+        }
+        
+        .nebula3 {
+            width: 400px;
+            height: 300px;
+            top: 70%;
+            left: 40%;
+            background: 
+                radial-gradient(ellipse 50% 60% at 40% 30%, rgba(0, 191, 255, 0.4) 0%, rgba(30, 144, 255, 0.2) 50%, transparent 80%),
+                radial-gradient(ellipse 70% 50% at 60% 60%, rgba(0, 191, 255, 0.3) 0%, rgba(70, 130, 180, 0.2) 60%, transparent 90%),
+                radial-gradient(ellipse 30% 70% at 20% 80%, rgba(30, 144, 255, 0.3) 0%, transparent 70%);
+            clip-path: polygon(20% 10%, 60% 0%, 100% 20%, 90% 50%, 70% 80%, 40% 100%, 0% 70%, 10% 40%);
+            transform: translateX(-50%);
+        }
+        
+        .nebula4 {
+            width: 350px;
+            height: 250px;
+            top: 20%;
+            right: 20%;
+            background: 
+                radial-gradient(ellipse 55% 65% at 25% 35%, rgba(255, 165, 0, 0.3) 0%, rgba(255, 215, 0, 0.2) 50%, transparent 80%),
+                radial-gradient(ellipse 65% 45% at 75% 55%, rgba(255, 165, 0, 0.2) 0%, rgba(255, 140, 0, 0.1) 60%, transparent 90%),
+                radial-gradient(ellipse 45% 55% at 50% 75%, rgba(255, 215, 0, 0.3) 0%, transparent 70%);
+            clip-path: polygon(0% 30%, 30% 0%, 70% 10%, 100% 30%, 90% 60%, 60% 90%, 20% 100%, 10% 70%);
+        }
+        
+        @keyframes nebulaFloat {
+            0%, 100% { transform: translate(0, 0) scale(1) rotate(0deg); }
+            33% { transform: translate(10px, -15px) scale(1.05) rotate(5deg); }
+            66% { transform: translate(-5px, 10px) scale(0.95) rotate(-3deg); }
+        }
+        
+        @keyframes nebulaColorShift {
+            0% { filter: hue-rotate(0deg) brightness(1) saturate(1); }
+            100% { filter: hue-rotate(120deg) brightness(1.4) saturate(1.2); }
+        }
+        
+        @keyframes nebulaMorph {
+            0%, 100% { 
+                clip-path: polygon(0% 20%, 20% 0%, 50% 10%, 80% 0%, 100% 30%, 90% 60%, 70% 100%, 40% 90%, 10% 80%); 
+            }
+            50% { 
+                clip-path: polygon(5% 15%, 25% 5%, 55% 0%, 85% 5%, 95% 25%, 85% 55%, 65% 95%, 35% 85%, 15% 75%); 
+            }
+        }
+        
+        .galaxy-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            opacity: 0.4;
+        }
+        
+        .galaxy {
+            position: absolute;
+            filter: blur(40px); 
+            animation: galaxyFloat 50s ease-in-out infinite, galaxyRotate 40s linear infinite, galaxyPulse 25s ease-in-out infinite alternate;
+        }
+        
+        .galaxy1 {
+            width: 450px;
+            height: 450px;
+            top: 15%;
+            left: 10%;
+            background: 
+                conic-gradient(from 0deg at 30% 30%, rgba(138, 43, 226, 0.2) 0deg, rgba(75, 0, 130, 0.1) 90deg, transparent 180deg, rgba(138, 43, 226, 0.2) 270deg, transparent 360deg),
+                radial-gradient(ellipse 20% 20% at center, rgba(255, 255, 255, 0.4) 0%, rgba(200, 200, 255, 0.2) 50%, transparent 80%);
+            transform: rotate(45deg); 
+            clip-path: ellipse(50% 50% at 50% 50%);
+        }
+        
+        .galaxy2 {
+            width: 500px;
+            height: 500px;
+            top: 60%;
+            right: 5%;
+            background: 
+                conic-gradient(from 0deg at 40% 40%, rgba(255, 20, 147, 0.15) 0deg, rgba(255, 105, 180, 0.08) 120deg, transparent 240deg, rgba(255, 20, 147, 0.15) 300deg, transparent 360deg),
+                radial-gradient(ellipse 25% 25% at center, rgba(255, 255, 255, 0.3) 0%, rgba(255, 150, 200, 0.15) 50%, transparent 75%);
+            transform: rotate(-30deg);
+            clip-path: ellipse(60% 60% at 50% 50%);
+        }
+        
+        .galaxy3 {
+            width: 300px;
+            height: 300px;
+            top: 80%;
+            left: 60%;
+            background: 
+                conic-gradient(from 0deg at 25% 25%, rgba(0, 191, 255, 0.18) 0deg, rgba(30, 144, 255, 0.09) 80deg, transparent 160deg, rgba(0, 191, 255, 0.18) 240deg, transparent 360deg),
+                radial-gradient(ellipse 15% 15% at center, rgba(255, 255, 255, 0.35) 0%, rgba(173, 216, 230, 0.18) 50%, transparent 70%);
+            transform: rotate(60deg);
+            clip-path: ellipse(45% 45% at 50% 50%);
+            opacity: 0.3; 
+        }
+        
+        @keyframes galaxyFloat {
+            0%, 100% { transform: translate(0, 0) scale(1) rotate(0deg); }
+            33% { transform: translate(-8px, 12px) scale(1.02) rotate(5deg); }
+            66% { transform: translate(5px, -8px) scale(0.98) rotate(-2deg); }
+        }
+        
+        @keyframes galaxyRotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        @keyframes galaxyPulse {
+            0% { opacity: 0.4; filter: brightness(1) saturate(1); }
+            100% { opacity: 0.6; filter: brightness(1.3) saturate(1.1); }
+        }
+        
+        .star {
+            position: absolute;
+            background: var(--pure-white);
+            border-radius: 50%;
+            animation: twinkle 3s ease-in-out infinite;
+            box-shadow: 0 0 5px rgba(255, 255, 255, 0.5);
+        }
+        
+        .star.distant {
+            animation-duration: 5s; 
+            opacity: 0.4;
+        }
+        
+        .star.bright {
+            animation-duration: 1.5s; 
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.8);
+        }
+        
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.2); }
+        }
+        
+        .shooting-star {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: var(--pure-white);
+            border-radius: 50%;
+            box-shadow: 0 0 10px var(--pure-white);
+            animation: fall linear infinite;
+        }
+        
+        .shooting-star::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 150px;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--pure-white), transparent);
+            transform: rotate(var(--tail-angle, -45deg));
+            transform-origin: left;
+            box-shadow: 0 0 5px var(--pure-white);
+        }
+
+        @keyframes fall-down {
+            0% {
+                transform: translateY(-100vh) translateX(0) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(100vh) translateX(var(--dx, 150px)) rotate(var(--rotate, 45deg));
+                opacity: 0;
+            }
+        }
+
+        @keyframes fall-up {
+            0% {
+                transform: translateY(100vh) translateX(0) rotate(180deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100vh) translateX(var(--dx, -150px)) rotate(var(--rotate, 225deg));
+                opacity: 0;
+            }
+        }
+
+        @keyframes fall-left {
+            0% {
+                transform: translateX(100vw) translateY(0) rotate(90deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateX(-100vw) translateY(var(--dy, 150px)) rotate(var(--rotate, 135deg));
+                opacity: 0;
+            }
+        }
+
+        @keyframes fall-right {
+            0% {
+                transform: translateX(-100vw) translateY(0) rotate(-90deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateX(100vw) translateY(var(--dy, -150px)) rotate(var(--rotate, -45deg));
+                opacity: 0;
+            }
+        }
+        
+        .dust-particle {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            animation: dustDrift 40s linear infinite;
+            pointer-events: none;
+        }
+        
+        @keyframes dustDrift {
+            0% { 
+                transform: translateX(0) translateY(0) rotate(0deg); 
+                opacity: 0; 
+            }
+            20% { opacity: 0.6; }
+            80% { opacity: 0.6; }
+            100% { 
+                transform: translateX(100vw) translateY(20vh) rotate(360deg); 
+                opacity: 0; 
+            }
+        }
+
+        .geometric-shape {
+            width: 300px;
+            height: 300px;
+            background: linear-gradient(45deg, var(--pure-black), var(--dark-gray));
+            border: 2px solid var(--pure-white);
+            box-shadow: 0 0 50px var(--pure-white);
+            animation: rotate 20s linear infinite, pulse 4s ease-in-out infinite;
+        }
+        
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 50px var(--pure-white); }
+            50% { transform: scale(1.1); box-shadow: 0 0 80px var(--pure-white); }
+        }
+        
+        .mystical-rune {
+            position: relative; 
+            width: 250px; 
+            height: 250px;
+            background: radial-gradient(circle, transparent 40%, var(--mystical-aura) 60%, transparent 80%);
+            border: 2px solid var(--pure-white);
+            border-radius: 0; 
+            perspective: 1200px; 
+            transform-style: preserve-3d;
+            animation: runePulse 4s ease-in-out infinite alternate, runeRotate 12s linear infinite, runeWarp 8s ease-in-out infinite, rune4DShear 16s ease-in-out infinite; /* Добавлена 4D-анимация shear для "четвертого измерения" */
+            z-index: 15;
+            pointer-events: auto;
+            overflow: visible;
+            box-shadow: 
+                0 0 20px var(--aura-glow),
+                0 0 40px var(--mystical-aura),
+                0 0 60px rgba(255, 215, 0, 0.3),
+                inset 0 0 20px rgba(255, 255, 255, 0.1);
+            filter: drop-shadow(0 0 10px var(--aura-glow)) brightness(1.2);
+            transform: skew(0deg, 0deg);
+        }
+
+        .mystical-rune::before {
+            content: ''; 
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 200px;
+            height: 200px;
+            border: 2px solid var(--pure-white);
+            transform: translate(-50%, -50%) rotate(45deg);
+            background: transparent;
+            z-index: 16;
+            animation: tesseractOuterRotate 10s linear infinite;
+        }
+
+        .mystical-rune::after {
+            content: ''; 
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 100px;
+            height: 100px;
+            border: 2px solid var(--aura-glow);
+            transform: translate(-50%, -50%) rotate(-45deg) translateZ(50px);
+            background: transparent;
+            z-index: 17;
+            animation: tesseractInnerRotate 15s linear infinite reverse, innerFloat 6s ease-in-out infinite;
+            opacity: 0.8;
+        }
+
+        .mystical-rune .tesseract-line {
+            position: absolute;
+            background: var(--pure-white);
+            opacity: 0.6;
+            animation: linePulse 4s ease-in-out infinite;
+        }
+
+        .mystical-rune .line1 { top: 20%; left: 20%; width: 2px; height: 60px; transform: rotate(45deg); }
+        .mystical-rune .line2 { top: 20%; right: 20%; width: 2px; height: 60px; transform: rotate(-45deg); }
+        .mystical-rune .line3 { bottom: 20%; left: 20%; width: 2px; height: 60px; transform: rotate(-45deg); }
+        .mystical-rune .line4 { bottom: 20%; right: 20%; width: 2px; height: 60px; transform: rotate(45deg); }
+
+        @keyframes runePulse {
+            0% { 
+                transform: scale(1) rotateX(0deg) rotateY(0deg) translateZ(0px) skew(0deg, 0deg); 
+                opacity: 0.8; 
+                box-shadow: 0 0 20px var(--aura-glow), 0 0 40px var(--mystical-aura);
+            }
+            50% { 
+                transform: scale(1.3) rotateX(45deg) rotateY(30deg) translateZ(50px) skew(5deg, 2deg);
+                opacity: 1; 
+                box-shadow: 0 0 40px var(--aura-glow), 0 0 80px var(--mystical-aura), 0 0 100px rgba(255, 215, 0, 0.5);
+            }
+            100% { 
+                transform: scale(1.1) rotateX(20deg) rotateY(15deg) translateZ(20px) skew(-3deg, -1deg); 
+                opacity: 0.9; 
+                box-shadow: 0 0 30px var(--aura-glow), 0 0 60px var(--mystical-aura);
+            }
+        }
+
+        @keyframes runeRotate {
+            0% { transform: rotateZ(0deg) rotateX(0deg) rotateY(0deg); }
+            100% { transform: rotateZ(360deg) rotateX(180deg) rotateY(360deg); }
+        }
+
+        @keyframes runeWarp {
+            0%, 100% { border-radius: 0; clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); } 
+            50% { border-radius: 20%; clip-path: polygon(20% 0%, 80% 0%, 100% 80%, 80% 100%, 20% 100%, 0% 20%); } 
+        }
+
+        @keyframes rune4DShear {
+            0% { transform: skew(0deg, 0deg); }
+            25% { transform: skew(8deg, 3deg); }
+            50% { transform: skew(-5deg, -2deg); }
+            75% { transform: skew(6deg, -4deg); }
+            100% { transform: skew(0deg, 0deg); }
+        }
+
+        @keyframes tesseractOuterRotate {
+            0% { transform: translate(-50%, -50%) rotate(45deg) rotateX(0deg); }
+            100% { transform: translate(-50%, -50%) rotate(45deg) rotateX(360deg); }
+        }
+
+        @keyframes tesseractInnerRotate {
+            0% { transform: translate(-50%, -50%) rotate(-45deg) translateZ(50px) rotateY(0deg); }
+            100% { transform: translate(-50%, -50%) rotate(-45deg) translateZ(50px) rotateY(360deg); }
+        }
+
+        @keyframes innerFloat {
+            0%, 100% { translateZ(50px); }
+            50% { translateZ(100px); }
+        }
+
+        @keyframes linePulse {
+            0%, 100% { opacity: 0.4; }
+            50% { opacity: 1; }
+        }
+
+        .mystical-rune:hover {
+            animation-duration: 2s, 6s, 4s, 8s; 
+            box-shadow: 
+                0 0 50px var(--aura-glow),
+                0 0 100px var(--mystical-aura),
+                0 0 150px rgba(255, 215, 0, 0.6);
+            filter: drop-shadow(0 0 20px var(--aura-glow)) brightness(1.5);
+        }
+
+        .mystical-rune:hover::before {
+            animation-duration: 5s;
+        }
+
+        .mystical-rune:hover::after {
+            animation-duration: 7s, 3s;
+        }
+
+        .rune-wrapper {
+            position: absolute;
+            top: 10%; 
+            left: 10%;
+            width: 350px;
+            height: 350px;
+            pointer-events: auto;
+            z-index: 25;
+        }
+
+        .disclaimer-tooltip {
+            position: fixed;
+            top: 5%;
+            left: 50%;
+            transform: translateX(-50%); 
+            background: rgba(0, 0, 0, 0.95);
+            border: 2px solid var(--mystical-aura);
+            border-radius: 15px;
+            padding: 25px;
+            width: 400px;
+            max-width: 90vw;
+            text-align: left;
+            font-size: 0.9rem;
+            line-height: 1.6;
+            color: var(--pure-white);
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease, visibility 0.3s ease; 
+            backdrop-filter: blur(20px);
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.7), 0 0 30px var(--mystical-aura);
+            z-index: 100;
+            pointer-events: none;
+        }
+
+        .rune-wrapper:hover ~ .disclaimer-tooltip,
+        .disclaimer-tooltip:hover {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .disclaimer-tooltip {
+            transition-delay: 0s;
+        }
+
+        .disclaimer-tooltip.hidden {
+            transition-delay: 1s; 
+        }
+
+        .disclaimer-tooltip::before {
+            content: '';
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            border: 10px solid transparent;
+            border-bottom-color: var(--mystical-aura);
+        }
+
+        .disclaimer-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.2rem;
+            font-weight: 900;
+            margin-bottom: 15px;
+            color: var(--pure-white);
+            text-align: center;
+            text-shadow: 0 0 10px var(--mystical-aura);
+            letter-spacing: 2px;
+        }
+
+        .disclaimer-text {
+            font-family: 'JetBrains Mono', monospace;
+            color: #ddd;
+            margin-bottom: 12px;
+        }
+
+        .disclaimer-warning {
+            color: #ff6666;
+            font-weight: 700;
+            text-align: center;
+            margin-top: 15px;
+            font-size: 0.85rem;
+            border-top: 1px solid rgba(255, 102, 102, 0.3);
+            padding-top: 10px;
+        }
+
+        .anonymous-mask {
+            width: 200px;
+            height: 200px;
+            background: var(--pure-black);
+            border: 3px solid var(--pure-white);
+            border-radius: 50%;
+            position: absolute;
+            top: 25%;
+            right: 25%;
+            animation: maskFloat 6s ease-in-out infinite;
+            transition: transform 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            overflow: hidden;
+            z-index: 20;
+            pointer-events: auto;
+            transform-style: preserve-3d; 
+            transform-origin: center center;
+            will-change: transform; 
+        }
+        
+        .anonymous-mask::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 160px;
+            height: 160px;
+            background: radial-gradient(ellipse at center, #111 0%, var(--pure-black) 70%);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+        }
+        
+        .anonymous-mask .eye-left,
+        .anonymous-mask .eye-right {
+            position: absolute;
+            top: 35%;
+            width: 25px;
+            height: 25px;
+            font-size: 20px;
+            color: var(--pure-white);
+            text-align: center;
+            line-height: 25px;
+            font-weight: bold;
+            box-shadow: none;
+            background: transparent;
+            overflow: visible;
+            z-index: 3;
+        }
+        
+        .anonymous-mask .eye-left {
+            left: 31%;
+            animation: creepyDeadBlink 10s infinite;
+        }
+        
+        .anonymous-mask .eye-right {
+            left: 56%;
+            animation: creepyDeadBlink 10s infinite 2s;
+        }
+        
+        .anonymous-mask .eye-left::before,
+        .anonymous-mask .eye-right::before {
+            content: 'X';
+            display: block;
+        }
+        
+        @keyframes creepyDeadBlink {
+            0%, 80% { 
+                opacity: 1; 
+                transform: scale(1) rotate(0deg); 
+            }
+            85% { 
+                opacity: 0.3; 
+                transform: scale(0.8) rotate(15deg); 
+            }
+            90% { 
+                opacity: 0; 
+                transform: scale(0.2) rotate(180deg); 
+            }
+            95% { 
+                opacity: 0.6; 
+                transform: scale(1.2) rotate(-10deg); 
+                color: rgba(255, 0, 0, 0.5); 
+            }
+            100% { 
+                opacity: 1; 
+                transform: scale(1) rotate(0deg); 
+                color: var(--pure-white);
+            }
+        }
+        
+        .anonymous-mask .brow-left {
+            position: absolute;
+            top: 28%;
+            left: 31%; 
+            width: 25px; 
+            height: 4px;
+            background: var(--pure-white);
+            border-radius: 2px;
+            transform: rotate(0deg);
+            animation: browWiggle 3s ease-in-out infinite;
+            z-index: 3;
+        }
+        
+        .anonymous-mask .brow-right {
+            position: absolute;
+            top: 28%;
+            left: 56%; 
+            width: 25px;
+            height: 4px;
+            background: var(--pure-white);
+            border-radius: 2px;
+            transform: rotate(0deg);
+            animation: browWiggle 3s ease-in-out infinite 1s;
+            z-index: 3;
+        }
+        
+        .anonymous-mask .mouth {
+            position: absolute;
+            bottom: 25%; 
+            left: 37.5%; 
+            width: 60px;
+            height: 4px; 
+            border: none;
+            background: var(--pure-white);
+            border-radius: 0; 
+            animation: ultraCreepyMouth 10s ease-in-out infinite; 
+            box-shadow: 0 0 5px var(--pure-white);
+            overflow: visible; 
+            z-index: 4; 
+            will-change: transform, background; 
+        }
+        
+        @keyframes ultraCreepyMouth {
+            0%, 20% { 
+                height: 4px; 
+                border-radius: 0; 
+                transform: scaleX(1) skewX(0deg) translateY(0px) rotate(0deg); 
+                background: var(--pure-white); 
+                opacity: 1;
+                box-shadow: 0 0 5px var(--pure-white);
+            }
+            25% { 
+                height: 8px; 
+                border-radius: 0 0 20px 20px;
+                transform: scaleX(1.1) skewX(3deg) translateY(-1px) rotate(0deg); 
+                background: linear-gradient(to bottom, rgba(255, 255, 255, 1), rgba(200, 100, 100, 0.5)); 
+                opacity: 0.9;
+                box-shadow: 0 0 10px rgba(255, 200, 200, 0.5);
+            }
+            30% { 
+                height: 12px; 
+                border-radius: 0 0 30px 30px; 
+                transform: scaleX(1.3) skewX(5deg) translateY(-3px) rotate(0.5deg); 
+                background: linear-gradient(to bottom, rgba(255, 150, 150, 0.8), rgba(150, 50, 50, 0.7)); /* Краснеет */
+                opacity: 0.95;
+                box-shadow: 0 0 15px rgba(255, 100, 100, 0.7);
+            }
+            35% { 
+                height: 18px; 
+                border-radius: 0 0 40px 40px;
+                transform: scaleX(1.5) skewX(8deg) translateY(-4px) rotate(-1deg); 
+                background: linear-gradient(to bottom, rgba(200, 0, 0, 1), rgba(100, 0, 0, 1)); 
+                opacity: 0.9;
+                box-shadow: 0 0 20px rgba(255, 0, 0, 1), inset 0 0 10px rgba(0, 0, 0, 0.8);
+            }
+            40% { 
+                height: 16px; 
+                border-radius: 0 0 35px 35px; 
+                transform: scaleX(1.6) skewX(-5deg) translateY(1px) rotate(1deg); 
+                background: rgba(150, 0, 0, 0.9);
+                opacity: 0.8; 
+                box-shadow: 0 0 25px rgba(255, 0, 0, 0.9), inset 0 0 15px rgba(255, 0, 0, 0.3);
+            }
+            45%, 50% { 
+                height: 22px;
+                border-radius: 0 0 50px 50px; 
+                transform: scaleX(1.8) skewX(10deg) translateY(-6px) rotate(2deg); 
+                background: linear-gradient(to bottom, rgba(255, 0, 0, 1), rgba(0, 0, 0, 1));
+                opacity: 1;
+                box-shadow: 0 0 30px rgba(255, 0, 0, 1), inset 0 0 20px rgba(0, 0, 0, 1);
+            }
+            55% { 
+                height: 8px; 
+                border-radius: 0; 
+                transform: scaleX(0.8) skewX(-10deg) translateY(4px) rotate(-3deg); 
+                background: rgba(255, 0, 0, 0.5);
+                opacity: 0.5;
+                box-shadow: 0 0 12px rgba(255, 0, 0, 0.5);
+            }
+            60% { 
+                height: 15px; 
+                border-radius: 0 0 35px 35px; 
+                transform: scaleX(1.2) skewX(6deg) translateY(-2px) rotate(-0.5deg); 
+                background: rgba(100, 0, 0, 1);
+                opacity: 0.7;
+                box-shadow: 0 0 20px rgba(200, 0, 0, 0.8);
+            }
+            65%, 75% { 
+                height: 10px; 
+                border-radius: 0 0 25px 25px; 
+                transform: scaleX(1.2) skewX(-10deg) translateY(2px) rotate(1deg); 
+                background: rgba(255, 50, 50, 0.6);
+                opacity: 0.6;
+                box-shadow: 0 0 15px rgba(255, 50, 50, 0.6);
+            }
+            80% { 
+                height: 4px; 
+                border-radius: 0; 
+                transform: scaleX(0.95) skewX(0deg) translateY(0px); 
+                background: var(--pure-white);
+                opacity: 1;
+                box-shadow: 0 0 5px var(--pure-white);
+            }
+            85%, 100% { 
+                height: 4px; 
+                border-radius: 0; 
+                transform: scaleX(1) skewX(0deg) translateY(0px); 
+                background: var(--pure-white);
+                opacity: 1;
+                box-shadow: 0 0 5px var(--pure-white);
+            }
+        }
+        
+        .anonymous-mask .cheek-left {
+            position: absolute;
+            top: 50%;
+            left: 15%; 
+            width: 20px;
+            height: 20px;
+            background: radial-gradient(circle, rgba(255,100,100,0.3) 0%, transparent 70%);
+            border-radius: 50%;
+            animation: cheekPulse 5s ease-in-out infinite;
+            z-index: 2;
+        }
+        
+        .anonymous-mask .cheek-right {
+            position: absolute;
+            top: 50%;
+            left: 65%; 
+            width: 20px;
+            height: 20px;
+            background: radial-gradient(circle, rgba(255,100,100,0.3) 0%, transparent 70%);
+            border-radius: 50%;
+            animation: cheekPulse 5s ease-in-out infinite 2s;
+            z-index: 2;
+        }
+        
+        @keyframes maskFloat {
+            0%, 100% { transform: translateY(0px) rotateY(0deg) rotateX(0deg); }
+            50% { transform: translateY(-20px) rotateY(5deg) rotateX(2deg); }
+        }
+        
+        @keyframes blink {
+            0%, 90%, 100% { height: 25px; }
+            95% { height: 2px; }
+        }
+        
+        @keyframes browWiggle {
+            0%, 100% { transform: rotate(0deg) translateY(0px); }
+            50% { transform: rotate(0deg) translateY(-2px); }
+        }
+        
+        @keyframes mouthSmile {
+            0%, 100% { border-radius: 0 0 50px 50px; transform: scaleX(1); }
+            50% { border-radius: 0 0 30px 30px; transform: scaleX(1.1) translateY(-2px); }
+        }
+        
+        @keyframes cheekPulse {
+            0%, 100% { opacity: 0.3; transform: scale(1); }
+            50% { opacity: 0.7; transform: scale(1.2); }
+        }
+        
+        .countdown-digit {
+            background: linear-gradient(135deg, var(--dark-gray), var(--medium-gray));
+            border: 2px solid var(--pure-white);
+            box-shadow: 0 0 20px var(--pure-white);
+            color: var(--pure-white);
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 900;
+        }
+        
+        .white-glow-text {
+            text-shadow: 0 0 10px var(--pure-white), 0 0 20px var(--pure-white), 0 0 30px var(--pure-white);
+        }
+        
+        .nav-link {
+            position: relative;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-link:hover {
+            color: var(--pure-white);
+            text-shadow: 0 0 10px var(--pure-white);
+            transform: translateY(-2px);
+        }
+        
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--pure-white);
+            transition: width 0.3s ease;
+            box-shadow: 0 0 10px var(--pure-white);
+        }
+        
+        .nav-link:hover::after {
+            width: 100%;
+        }
+        
+        .particle {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: var(--pure-white);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+        
+        .typewriter {
+            overflow: hidden;
+            border-right: 2px solid var(--pure-white);
+            white-space: nowrap;
+            animation: typing 3s steps(40, end), blink-caret 0.75s step-end infinite;
+        }
+        
+        @keyframes typing {
+            from { width: 0; }
+            to { width: 100%; }
+        }
+        
+        @keyframes blink-caret {
+            from, to { border-color: transparent; }
+            50% { border-color: var(--pure-white); }
+        }
+        
+        .hover-reveal {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.3s ease;
+            pointer-events: none;
+        }
+        
+        .hover-trigger:hover .hover-reveal {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .no-select {
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+        }
+        
+        .anonymous-portal {
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            background: radial-gradient(circle at center, #000 20%, #111 40%, #222 60%, #333 80%, #fff 100%);
+            box-shadow: 
+                0 0 100px #ffffff, 
+                inset 0 0 100px #000,
+                0 0 50px rgba(255,255,255,0.5),
+                inset 0 0 50px rgba(0,0,0,0.5);
+            animation: 
+                rotate 20s linear infinite, 
+                portalPulse 4s ease-in-out infinite,
+                colorShift 8s ease-in-out infinite alternate;
+            position: relative;
+            overflow: hidden;
+            will-change: transform, box-shadow;
+        }
+        
+        @keyframes colorShift {
+            0% { 
+                filter: hue-rotate(0deg) saturate(1);
+                box-shadow: 0 0 100px #ffffff, inset 0 0 100px #000;
+            }
+            100% { 
+                filter: hue-rotate(360deg) saturate(1.2);
+                box-shadow: 0 0 100px #aaffff, inset 0 0 100px #0000aa;
+            }
+        }
+        
+        .anonymous-portal::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: conic-gradient(from 0deg, transparent, rgba(255,255,255,0.1), transparent, rgba(255,255,255,0.2), transparent);
+            animation: rotate 10s linear infinite reverse, swirl 15s ease-in-out infinite;
+            opacity: 0.8;
+        }
+        
+        @keyframes swirl {
+            0% { transform: rotate(0deg) scale(1); }
+            50% { transform: rotate(180deg) scale(1.1); }
+            100% { transform: rotate(360deg) scale(1); }
+        }
+        
+        .anonymous-portal::after {
+            content: '';
+            position: absolute;
+            top: 10%;
+            left: 10%;
+            width: 80%;
+            height: 80%;
+            border-radius: 50%;
+            background: radial-gradient(circle at center, transparent 30%, rgba(255,255,255,0.05) 50%, transparent 70%);
+            animation: innerPulse 2s ease-in-out infinite, floatInner 6s ease-in-out infinite;
+            box-shadow: inset 0 0 50px rgba(255,255,255,0.3);
+        }
+        
+        @keyframes innerPulse {
+            0%, 100% { transform: scale(1) rotate(0deg); opacity: 0.5; }
+            50% { transform: scale(1.3) rotate(180deg); opacity: 1; }
+        }
+        
+        @keyframes floatInner {
+            0%, 100% { top: 10%; left: 10%; }
+            50% { top: 5%; left: 5%; }
+        }
+        
+        .portal-effect {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: radial-gradient(circle at center, transparent 20%, rgba(255,255,255,0.1) 40%, transparent 60%);
+            animation: portalPulse 3s ease-in-out infinite, wave 7s linear infinite;
+            opacity: 0.6;
+        }
+        
+        @keyframes portalPulse {
+            0%, 100% { transform: scale(1); opacity: 0.3; }
+            50% { transform: scale(1.2); opacity: 0.7; }
+        }
+        
+        @keyframes wave {
+            0% { background: radial-gradient(circle at 0% 50%, transparent 20%, rgba(255,255,255,0.1) 40%, transparent 60%); }
+            25% { background: radial-gradient(circle at 50% 0%, transparent 20%, rgba(255,255,255,0.1) 40%, transparent 60%); }
+            50% { background: radial-gradient(circle at 100% 50%, transparent 20%, rgba(255,255,255,0.1) 40%, transparent 60%); }
+            75% { background: radial-gradient(circle at 50% 100%, transparent 20%, rgba(255,255,255,0.1) 40%, transparent 60%); }
+            100% { background: radial-gradient(circle at 0% 50%, transparent 20%, rgba(255,255,255,0.1) 40%, transparent 60%); }
+        }
+        
+        .anonymous-portal:hover {
+            box-shadow: 
+                0 0 150px #ffffff, 
+                inset 0 0 150px #000,
+                0 0 100px rgba(255,255,255,0.8);
+            transform: scale(1.05);
+            animation-duration: 1s, 2s, 4s;
+        }
+        
+        .anonymous-portal:hover::before {
+            animation-duration: 5s, 7s;
+        }
+        
+        .anonymous-portal:hover::after {
+            animation-duration: 1s, 3s;
+        }
+        
+        .anonymous-portal:hover .portal-effect {
+            animation-duration: 1.5s, 3s;
+        }
+        
+        .anonymous-symbol {
+            font-size: 2rem;
+            color: var(--pure-white);
+            text-shadow: 0 0 10px var(--pure-white);
+            animation: symbolPulse 3s ease-in-out infinite;
+        }
+        
+        @keyframes symbolPulse {
+            0%, 100% { opacity: 0.7; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.1); }
+        }
+        
+        .quote-container {
+            background: rgba(0, 0, 0, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 30px;
+            margin: 20px 0;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+            hyphens: auto;
+        }
+        
+        .quote-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            animation: shimmer 3s infinite;
+        }
+        
+        @keyframes shimmer {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+        
+        .quote-text {
+            font-size: 1.25rem;
+            line-height: 1.6;
+            margin-bottom: 15px;
+            position: relative;
+            z-index: 2;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+        }
+        
+        .quote-author {
+            font-size: 1rem;
+            color: #ccc;
+            font-style: italic;
+            position: relative;
+            z-index: 2;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+        }
+
+        .portal-particle-js {
+            position: absolute;
+            border-radius: 50%;
+            pointer-events: none;
+            background: radial-gradient(circle, rgba(255,255,255,0.8) 0%, rgba(255,255,255,0.2) 70%);
+            box-shadow: 0 0 5px rgba(255,255,255,0.5);
+        }
+
+        .mysterious-text {
+            position: absolute;
+            bottom: -10%; 
+            right: 25%;
+            width: 200px;
+            text-align: center;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.9rem;
+            color: var(--pure-white);
+            opacity: 0.8;
+            animation: fadeInOut 4s ease-in-out infinite;
+            z-index: 21; 
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+        }
+
+        @keyframes fadeInOut {
+            0%, 100% { opacity: 0.4; }
+            50% { opacity: 0.9; }
+        }
+
+        .anonymous-mask .mouth .fang-left,
+        .anonymous-mask .mouth .fang-right {
+            position: absolute;
+            top: 0; 
+            width: 0;
+            height: 0;
+            border-left: 5px solid transparent;
+            border-right: 5px solid transparent;
+            border-top: 18px solid var(--dark-red); 
+            opacity: 0;
+            z-index: 5;
+            transition: opacity 0.2s ease, transform 0.3s ease; 
+            box-shadow: 0 0 8px var(--dark-red), inset 0 0 3px rgba(0, 0, 0, 0.3); 
+        }
+
+        .anonymous-mask .mouth .fang-left {
+            left: 12px; 
+        }
+
+        .anonymous-mask .mouth .fang-right {
+            right: 12px; 
+        }
+
+        .anonymous-mask .mouth .fang-left.visible,
+        .anonymous-mask .mouth .fang-right.visible {
+            transform: rotate(-2deg);
+        }
+
+        .anonymous-mask .mouth .fang-right.visible {
+            transform: rotate(2deg);
+        }
+
+        main {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: calc(100vh - 80px); 
+            gap: 2rem; 
+            padding: 2rem; 
+        }
+
+        .consent-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.5s ease, visibility 0.5s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .consent-modal.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .consent-modal-content {
+            background: rgba(0, 0, 0, 0.98);
+            border: 2px solid var(--mystical-aura);
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            text-align: left;
+            color: var(--pure-white);
+            box-shadow: 0 0 50px var(--mystical-aura), inset 0 0 20px rgba(0, 0, 0, 0.5);
+            position: relative;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+        }
+
+        .consent-modal-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 900;
+            margin-bottom: 20px;
+            color: var(--pure-white);
+            text-align: center;
+            text-shadow: 0 0 10px var(--mystical-aura);
+            letter-spacing: 2px;
+        }
+
+        .consent-modal-text {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.95rem;
+            line-height: 1.6;
+            margin-bottom: 20px;
+            color: #ddd;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+        }
+
+        .timer-info {
+            text-align: center;
+            color: #ffd700;
+            font-weight: bold;
+            margin-bottom: 20px;
+            font-size: 1rem;
+        }
+
+        .consent-checkbox {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 20px;
+            font-family: 'JetBrains Mono', monospace;
+            color: #ccc;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+        }
+
+        .consent-checkbox input[type="checkbox"] {
+            margin-right: 10px;
+            accent-color: var(--mystical-aura);
+            transform: scale(1.2);
+        }
+
+        .consent-buttons {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .consent-btn {
+            padding: 12px 24px;
+            border: 2px solid var(--pure-white);
+            background: transparent;
+            color: var(--pure-white);
+            border-radius: 10px;
+            cursor: pointer;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            transition: all 0.3s ease;
+            flex: 1;
+        }
+
+        .consent-btn:hover:not(:disabled) {
+            background: var(--pure-white);
+            color: var(--pure-black);
+            box-shadow: 0 0 20px var(--pure-white);
+        }
+
+        .consent-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .consent-btn.decline {
+            border-color: #ff6666;
+            color: #ff6666;
+        }
+
+        .consent-btn.decline:hover {
+            background: #ff6666;
+            color: var(--pure-black);
+        }
+
+        .consent-modal-content::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .consent-modal-content::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.5);
+        }
+
+        .consent-modal-content::-webkit-scrollbar-thumb {
+            background: var(--mystical-aura);
+            border-radius: 4px;
+        }
+
+        .launch-message {
+            background: rgba(0, 0, 0, 0.8);
+            border: 2px solid var(--pure-white);
+            border-radius: 15px;
+            padding: 30px;
+            text-align: center;
+            max-width: 500px;
+            margin: 20px auto;
+            box-shadow: 0 0 30px rgba(255, 255, 255, 0.2);
+            font-family: 'Orbitron', sans-serif;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+            hyphens: auto;
+            overflow: hidden;
+        }
+
+        .launch-date {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--pure-white);
+            margin-bottom: 15px;
+            text-shadow: 0 0 10px var(--pure-white);
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+        }
+
+        .launch-disclaimer {
+            font-size: 0.9rem;
+            color: #ccc;
+            line-height: 1.5;
+            margin-top: 15px;
+            font-family: 'JetBrains Mono', monospace;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+        }
+
+        .launch-disclaimer strong {
+            color: #ff6666;
+        }
+
+        @media (min-width: 1025px) {
+            h1.orbitron { font-size: 6rem; } 
+            .anonymous-portal { width: 300px; height: 300px; }
+            .mystical-rune { width: 250px; height: 250px; }
+            .rune-wrapper { width: 350px; height: 350px; }
+            .anonymous-mask { width: 200px; height: 200px; top: 25%; right: 25%; }
+            .mysterious-text { width: 200px; font-size: 0.9rem; }
+            .quote-container { padding: 30px; max-width: 500px; }
+            .launch-message { max-width: 500px; padding: 30px; }
+        }
+
+        @media (min-width: 769px) and (max-width: 1024px) {
+            h1.orbitron { font-size: 4rem; }
+            .anonymous-portal { width: 250px; height: 250px; }
+            .mystical-rune { width: 200px; height: 200px; }
+            .rune-wrapper { width: 280px; height: 280px; top: 5%; left: 5%; }
+            .anonymous-mask { width: 150px; height: 150px; top: 20%; right: 20%; }
+            .mysterious-text { width: 150px; font-size: 0.8rem; right: 20%; }
+            .quote-container { padding: 20px; max-width: 400px; }
+            .launch-message { max-width: 400px; padding: 20px; }
+            .disclaimer-tooltip { width: 350px; padding: 20px; font-size: 0.85rem; }
+        }
+
+        @media (max-width: 768px) {
+            body { cursor: default; }
+            nav .flex.space-x-8 { flex-direction: column; gap: 10px; } 
+            nav .flex.items-center.justify-between { flex-direction: column; gap: 10px; }
+            
+            main { 
+                flex-direction: column; 
+                padding: 10px; 
+                min-height: calc(100vh - 120px);
+                align-items: center !important;
+                justify-content: center !important;
+                gap: 1rem;
+            }
+            
+            h1.orbitron { 
+                font-size: 3rem; 
+                text-align: center; 
+                margin-bottom: 20px; 
+            }
+            
+            p.text-xl { 
+                font-size: 1.1rem; 
+                text-align: center; 
+                margin-bottom: 20px; 
+            }
+            
+            .anonymous-portal { 
+                width: 200px; 
+                height: 200px; 
+                position: static; 
+                margin: 20px auto; 
+                transform: none; 
+            }
+            
+            .mystical-rune { 
+                width: 150px; 
+                height: 150px; 
+                position: static; 
+                margin: 20px auto; 
+            }
+            
+            .rune-wrapper { 
+                position: static; 
+                width: 150px; 
+                height: 150px; 
+                margin: 10px auto; 
+            }
+            
+            .anonymous-mask { 
+                width: 120px; 
+                height: 120px; 
+                position: static; 
+                margin: 20px auto; 
+                top: auto; 
+                right: auto; 
+            }
+            
+            .mysterious-text { 
+                position: static; 
+                width: 100%; 
+                text-align: center; 
+                margin: 10px 0; 
+                font-size: 0.8rem; 
+            }
+            
+            .quote-container { 
+                padding: 15px; 
+                max-width: 100%; 
+                margin: 10px 0; 
+                font-size: 0.9rem; 
+            }
+            
+            .quote-text { 
+                font-size: 1rem; 
+                line-height: 1.4; 
+            }
+            
+            .launch-message { 
+                max-width: 100%; 
+                padding: 15px; 
+                margin: 10px 0; 
+            }
+            
+            .launch-date { 
+                font-size: 1.2rem; 
+            }
+            
+            .launch-disclaimer { 
+                font-size: 0.8rem; 
+            }
+            
+            .disclaimer-tooltip { 
+                position: fixed; 
+                top: 10%; 
+                left: 5%; 
+                right: 5%; 
+                width: auto; 
+                max-width: 90vw; 
+                padding: 15px; 
+                font-size: 0.8rem; 
+                transform: none; 
+            }
+            
+            .consent-modal-content { 
+                padding: 20px; 
+                width: 95%; 
+                max-height: 90vh; 
+            }
+            
+            .consent-modal-title { 
+                font-size: 1.2rem; 
+            }
+            
+            .consent-modal-text { 
+                font-size: 0.85rem; 
+            }
+            
+            .consent-buttons { 
+                flex-direction: column; 
+            }
+            
+            .consent-btn { 
+                margin-bottom: 10px; 
+            }
+        }
+
+        @media (max-width: 480px) {
+            h1.orbitron { font-size: 2.5rem; }
+            .anonymous-portal { width: 150px; height: 150px; }
+            .mystical-rune { width: 120px; height: 120px; }
+            .rune-wrapper { width: 120px; height: 120px; }
+            .anonymous-mask { width: 100px; height: 100px; }
+            .quote-text { font-size: 0.9rem; }
+            .disclaimer-tooltip { padding: 10px; font-size: 0.75rem; }
+            .launch-message { padding: 10px; }
+            .launch-date { font-size: 1rem; }
+            .launch-disclaimer { font-size: 0.7rem; line-height: 1.3; }
+        }
+
+        @media (max-height: 500px) and (orientation: landscape) {
+            main { min-height: 100vh; padding: 5px; gap: 1rem; }
+            h1.orbitron { font-size: 2rem; }
+            .quote-container, .launch-message { padding: 10px; font-size: 0.8rem; }
+        }
+    </style>
+</head>
+<body class="bg-black text-white">
+    <div id="consent-modal" class="consent-modal">
+        <div class="consent-modal-content">
+            <div class="consent-modal-title white-glow">⚠️ Важное предупреждение</div>
+            <div class="consent-modal-text">
+                <strong>Предупреждение:</strong> Мы, создатели Doubleer, категорически заявляем, что не собираем никаких данных о пользователях — ни IP-адреса, ни куки, ни логи посещения, ни что-либо иное. Этот сайт существует исключительно как образовательный и исследовательский ресурс, и его использование полностью лежит на вашей совести. Вы подтверждаете, что создатели не несут никакой ответственности за ваши действия, поскольку вы сами себе босс: все, что вы делаете с материалами сайта — от экспериментов до применения в реальной жизни — будет полностью на вас. Мы предоставляем инструменты и знания "как есть", без каких-либо гарантий работоспособности, безопасности или соответствия законам вашей юрисдикции.
+
+                <br/><br/>
+                <strong>Политика конфиденциальности:</strong> Doubleer строго придерживается принципа нулевой конфиденциальности данных. Мы не отслеживаем, не храним и не передаем третьим лицам никакой информации о посетителях. Ваш визит полностью анонимен: нет cookies, нет аналитики, нет логов. Мы не используем рекламу, трекеры или любые другие средства сбора данных. Если вы видите этот текст, значит, вы уже на сайте — и это единственное "подтверждение" вашего визита, которое мы фиксируем (ничего не фиксируем). Мы не сотрудничаем с правоохранительными органами, не предоставляем данные (потому что их нет) и не поощряем никаких незаконных действий. Этот сайт — чисто образовательный инструмент для понимания цифровой анонимности, и только вы решаете, как его использовать.
+
+                <br/><br/>
+                <strong>Автоматическое подтверждение ответственности:</strong> Факт вашего входа на этот сайт (просмотр любой страницы, включая эту) автоматически означает, что вы подтверждаете и принимаете полную ответственность за все свои действия. Вы соглашаетесь, что автор (создатели Doubleer) не несет никакой ответственности — ни гражданской, ни уголовной, ни административной — за использование материалов сайта. Это включает любые последствия, связанные с вашими экспериментами, применением идей или интерпретацией контента. Мы не рекомендуем, не поощряем и не поддерживаем никаких незаконных, вредоносных или этически сомнительных действий. Если вы здесь — вы взрослый человек, способный на осознанный выбор, и все риски на вас.
+
+                <br/><br/>
+                Продолжая использовать сайт, вы осознанно принимаете на себя все риски, включая, но не ограничиваясь:
+                <ul style="margin-top: 10px; padding-left: 20px; color: #ccc;">
+                    <li><strong>Юридические проблемы:</strong> Возможные нарушения местных, национальных или международных законов, включая законы о кибербезопасности, конфиденциальности данных, интеллектуальной собственности или даже уголовные статьи. Штрафы, судебные иски или иные санкции — это ваша забота, а не наша. Авторы сайта не имеют отношения к вашим действиям и не будут предоставлять информацию властям (потому что данных нет).</li>
+                    <li><strong>Технические риски:</strong> Потенциальные угрозы безопасности, такие как уязвимости в коде, заражение вредоносным ПО, потеря данных на вашем устройстве или сети, сбои в работе систем. Мы не тестировали материалы на 100% безопасность и не предоставляем поддержку.</li>
+                    <li><strong>Этические и социальные вопросы:</strong> Воздействие на других людей, сообщества или общество в целом — от случайных недоразумений до серьезных конфликтов. Анонимность может быть инструментом, но злоупотребление ею может привести к необратимым последствиям для вас или окружающих.</li>
+                    <li><strong>Финансовые или репутационные потери:</strong> Убытки от неудачных экспериментов, потеря доверия, ущерб карьере или личным отношениям. Мы не компенсируем ничего и не берем на себя обязательства по возмещению.</li>
+                    <li><strong>Психологические аспекты:</strong> Возможное влияние на ваше ментальное состояние от глубокого погружения в темы анонимности, революции и цифровых теней. Если вы чувствуете дискомфорт, немедленно прекратите использование.</li>
+                </ul>
+
+                <br/>
+                Кроме того, учтите, что Doubleer — это не коммерческий продукт, а экспериментальный проект. Любые ссылки, коды или идеи здесь — для вдохновения, а не для слепого копирования. Мы рекомендуем всегда консультироваться с экспертами, проверять информацию и соблюдать этические стандарты. Авторы сайта — обычные разработчики, не юристы и не хакеры; мы не даем советов и не берем ответственности за интерпретации.
+
+                <br/><br/>
+                Вы подтверждаете и гарантируете, что:
+                <ul style="margin-top: 10px; padding-left: 20px; color: #ccc;">
+                    <li>Вам исполнилось 18 лет или больше, и вы обладаете полной дееспособностью для принятия таких решений;</li>
+                    <li>Вы полностью и исключительно отвечаете за все свои действия, включая их последствия, без права перекладывать вину на нас;</li>
+                    <li>Вы ознакомились с условиями использования и полностью согласны с ними, включая отказ от претензий;</li>
+                    <li>Любые претензии, иски или требования к создателям Doubleer невозможны и неприемлемы в любом юрисдикционном порядке;</li>
+                    <li>Вы не будете использовать материалы сайта для незаконных, вредоносных или аморальных целей, и если будете — это исключительно ваша вина.</li>
+                </ul>
+
+                <br/>
+                <strong>Важно:</strong> Если вы не согласны с любым из вышеуказанных пунктов или чувствуете малейшее сомнение, пожалуйста, немедленно закройте этот сайт и не возвращайтесь. Doubleer предназначен только для зрелых, ответственных индивидов, готовых к последствиям своих выборов. Ваша анонимность — ваш щит, но ответственность — ваш меч. Используйте их мудро. Факт продолжения чтения или навигации по сайту = ваше полное согласие.
+            </div>
+            <div class="timer-info" id="timer-info">
+                Кнопка согласия появится через <span id="countdown">60</span> секунд
+            </div>
+            <div class="consent-checkbox">
+                <input type="checkbox" id="consent-check" required>
+                <label for="consent-check">
+                    Я подтверждаю, что прочитал(а) весь текст предупреждения, понял(а) все риски и согласен(а) с условиями. Я принимаю полную и безоговорочную ответственность за все свои действия.
+                </label>
+            </div>
+            <div class="consent-buttons">
+                <button class="consent-btn decline" onclick="declineConsent()">Закрыть сайт</button>
+                <button class="consent-btn" onclick="acceptConsent()" id="accept-btn" disabled>Продолжить</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="star-field" class="star-field">
+        <div class="milky-way"></div>
+        
+        <div class="nebula-layer">
+            <div class="nebula nebula1"></div>
+            <div class="nebula nebula2"></div>
+            <div class="nebula nebula3"></div>
+            <div class="nebula nebula4"></div>
+        </div>
+
+        <div class="galaxy-layer">
+            <div class="galaxy galaxy1"></div>
+            <div class="galaxy galaxy2"></div>
+            <div class="galaxy galaxy3"></div>
+        </div>
+    </div>
+    
+    <nav class="fixed top-0 w-full z-50 bg-black bg-opacity-80 backdrop-blur-sm border-b border-white">
+        <div class="container mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div class="orbitron text-2xl font-bold white-glow">
+                    DOUBLEER
+                </div>
+                <div class="flex space-x-8">
+                    <a href="index.html" class="nav-link">Главная</a>
+                    <a href="about.html" class="nav-link">О проекте</a>
+                    <a href="contact.html" class="nav-link">Контакты</a>
+                    <a href="demo.html" class="nav-link">Демо</a>
+                </div>
+                <div class="hover-trigger relative">
+                    <div class="tracking-emoji" id="tracking-emoji">🎭</div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="pt-20 min-h-screen flex items-center justify-center relative no-select">
+        <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 z-10 md:absolute md:top-1/2 md:left-1/2 md:transform md:-translate-x-1/2 md:-translate-y-1/2">
+            <div class="anonymous-portal hover-trigger" id="anonymous-portal">
+                <div class="portal-effect"></div>
+                <div class="hover-reveal absolute -top-16 left-1/2 transform -translate-x-1/2 bg-black border border-white p-2 rounded text-xs whitespace-nowrap">
+                    Портал анонимности
+                </div>
+            </div>
+        </div>
+
+        <div class="absolute top-1/4 right-1/4 hover-trigger z-20 md:absolute md:top-1/4 md:right-1/4">
+            <div class="anonymous-mask interactive-element" id="mask">
+                <div class="eye-left"></div>
+                <div class="eye-right"></div>
+                <div class="brow-left"></div>
+                <div class="brow-right"></div>
+                <div class="mouth">
+                    <div class="fang-left"></div>
+                    <div class="fang-right"></div>
+                </div>
+                <div class="cheek-left"></div>
+                <div class="cheek-right"></div>
+                <div class="hover-reveal absolute -top-12 left-1/2 transform -translate-x-1/2 bg-black border border-white p-2 rounded text-xs whitespace-nowrap">
+                    Анонимность — ключ к свободе
+                </div>
+            </div>
+            <div class="mysterious-text white-glow">
+                Запуск в конце 2025 года: инструмент для защиты и инноваций в цифровом мире.
+            </div>
+        </div>
+
+        <div class="rune-wrapper hover-trigger">
+            <div class="mystical-rune">
+                <div class="tesseract-line line1"></div>
+                <div class="tesseract-line line2"></div>
+                <div class="tesseract-line line3"></div>
+                <div class="tesseract-line line4"></div>
+            </div>
+        </div>
+
+        <div class="disclaimer-tooltip">
+            <div class="disclaimer-title white-glow">⚠️ Важная информация</div>
+            <div class="disclaimer-text">
+                Doubleer — это образовательный проект. Разработчики не несут ответственности за использование контента. Вы сами отвечаете за свои действия и риски.
+            </div>
+            <div class="disclaimer-text">
+                Используйте материалы только в законных целях. Мы не гарантируем безопасность и не отвечаем за последствия.
+            </div>
+            <div class="disclaimer-warning">
+                Продолжая, вы соглашаетесь с условиями. Анонимность — ваш инструмент, но ответственность — ваша.
+            </div>
+        </div>
+
+        <div class="quote-container z-30 w-full max-w-md">
+            <div class="quote-text orbitron white-glow">
+                "В цифровом мире анонимность — это инструмент. Единство — это сила для изменений."
+            </div>
+            <div class="quote-author">
+                — Команда Doubleer
+            </div>
+        </div>
+
+        <div class="text-center z-20">
+            <h1 class="orbitron text-6xl font-black mb-4 white-glow typewriter">
+                DOUBLEER
+            </h1>
+            <p class="text-xl text-gray-300 mb-8">
+                Анонимность как оружие. Единство как сила.
+            </p>
+            <div class="launch-message">
+                <div class="launch-date white-glow">
+                    Запуск: 31.12.2025 в 12:00 (МСК)
+                </div>
+                <div class="launch-disclaimer">
+                    <strong>Важно:</strong> Разработчики Doubleer не несут ответственности за использование. Это инструмент для защиты от цифровых угроз. Используйте ответственно.
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="border-t border-gray-800 py-6 mt-20">
+        <div class="container mx-auto px-6 text-center">
+            <p class="text-gray-400">
+                © 2025 Doubleer | Мы — команда разработчиков. Используйте с умом.
+            </p>
+        </div>
+    </footer>
+
+    <script src="main.js"></script>
+    <script>
+        const consentModal = document.getElementById('consent-modal');
+        const consentCheck = document.getElementById('consent-check');
+        const acceptBtn = document.getElementById('accept-btn');
+        const countdownSpan = document.getElementById('countdown');
+        const timerInfo = document.getElementById('timer-info');
+
+        // Check sessionStorage for consent - shows only on new session (close/reload browser/tab)
+        const consentGiven = sessionStorage.getItem('doubleerConsent') === 'true';
+        if (consentGiven) {
+            // If consent given, initialize animations immediately
+            initializeAnimations();
+        } else {
+            // Show modal
+            consentModal.classList.add('show');
+        }
+
+        let timeLeft = 60;
+        let timerInterval;
+
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                countdownSpan.textContent = timeLeft;
+
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    timerInfo.style.display = 'none';
+                    acceptBtn.disabled = false;
+                }
+            }, 1000);
+        }
+
+        consentCheck.addEventListener('change', function() {
+            if (timeLeft <= 0) {
+                acceptBtn.disabled = !this.checked;
+            }
+        });
+
+        function acceptConsent() {
+            if (consentCheck.checked && timeLeft <= 0) {
+                // Save to sessionStorage - persists during navigation, resets on close/reload
+                sessionStorage.setItem('doubleerConsent', 'true');
+                consentModal.classList.remove('show');
+                initializeAnimations();
+            }
+        }
+
+        function declineConsent() {
+            window.location.href = 'about:blank'; 
+        }
+
+        // Start the timer only if modal is shown
+        if (!consentGiven) {
+            startTimer();
+        }
+
+        function initializeAnimations() {
+            createStars();
+            createShootingStars();
+            createDustParticles();
+            // Start other animations here if needed
+            const portal = document.getElementById('anonymous-portal');
+            const numParticles = window.innerWidth > 768 ? 20 : 10; 
+            const particles = [];
+
+            class Particle {
+                constructor() {
+                    this.element = document.createElement('div');
+                    this.element.className = 'portal-particle-js';
+                    this.size = Math.random() * 3 + 1;
+                    this.element.style.width = this.size + 'px';
+                    this.element.style.height = this.size + 'px';
+                    this.x = Math.random() * 300;
+                    this.y = Math.random() * 300;
+                    this.vx = (Math.random() - 0.5) * 2;
+                    this.vy = (Math.random() - 0.5) * 2;
+                    this.life = 1;
+                    this.decay = Math.random() * 0.005 + 0.002;
+                    portal.appendChild(this.element);
+                }
+
+                update() {
+                    this.x += this.vx;
+                    this.y += this.vy;
+                    this.vx += Math.sin(Date.now() * 0.001 + this.x) * 0.01;
+                    this.vy += Math.cos(Date.now() * 0.001 + this.y) * 0.01;
+                    
+                    if (this.x < 0 || this.x > 300) this.vx *= -0.8;
+                    if (this.y < 0 || this.y > 300) this.vy *= -0.8;
+                    this.x = Math.max(0, Math.min(300, this.x));
+                    this.y = Math.max(0, Math.min(300, this.y));
+
+                    this.life -= this.decay;
+                    if (this.life <= 0) {
+                        this.life = 1;
+                        this.x = Math.random() * 300;
+                        this.y = Math.random() * 300;
+                    }
+
+                    this.element.style.left = this.x + 'px';
+                    this.element.style.top = this.y + 'px';
+                    this.element.style.opacity = this.life;
+                }
+            }
+
+            for (let i = 0; i < numParticles; i++) {
+                particles.push(new Particle());
+            }
+
+            function animateParticles() {
+                particles.forEach(p => p.update());
+                requestAnimationFrame(animateParticles);
+            }
+            animateParticles();
+
+            const mouth = document.querySelector('.mouth');
+            const fangs = document.querySelectorAll('.fang-left, .fang-right');
+
+            function updateFangs() {
+                if (!mouth || fangs.length === 0) return;
+
+                const computedStyle = window.getComputedStyle(mouth);
+                const height = parseFloat(computedStyle.height);
+                const isSmiling = height > 10; 
+
+                fangs.forEach((fang, index) => {
+                    if (isSmiling) {
+                        fang.style.opacity = '1';
+                        fang.classList.add('visible'); 
+                        fang.style.transform = index === 0 ? 'rotate(-2deg)' : 'rotate(2deg)';
+                    } else {
+                        fang.style.opacity = '0';
+                        fang.classList.remove('visible');
+                        fang.style.transform = 'rotate(0deg)';
+                    }
+                });
+            }
+
+            function animateFangs() {
+                updateFangs();
+                requestAnimationFrame(animateFangs);
+            }
+            animateFangs();
+
+            const runeWrapper = document.querySelector('.rune-wrapper');
+            const tooltip = document.querySelector('.disclaimer-tooltip');
+            let hideTimeout;
+
+            runeWrapper.addEventListener('mouseenter', () => {
+                tooltip.classList.remove('hidden');
+                tooltip.style.opacity = '1';
+                tooltip.style.visibility = 'visible';
+                clearTimeout(hideTimeout); 
+            });
+
+            runeWrapper.addEventListener('mouseleave', () => {
+                clearTimeout(hideTimeout);
+                tooltip.classList.add('hidden');
+                tooltip.style.opacity = '0';
+                tooltip.style.visibility = 'hidden';
+            });
+
+            tooltip.addEventListener('mouseenter', () => {
+                clearTimeout(hideTimeout);
+                tooltip.classList.remove('hidden');
+                tooltip.style.opacity = '1';
+                tooltip.style.visibility = 'visible';
+            });
+
+            tooltip.addEventListener('mouseleave', () => {
+                tooltip.classList.add('hidden');
+                tooltip.style.opacity = '0';
+                tooltip.style.visibility = 'hidden';
+            });
+
+            function adjustTextFit() {
+                const elementsToAdjust = [
+                    document.querySelector('.launch-message .launch-disclaimer'),
+                    document.querySelector('.quote-container .quote-text'),
+                    document.querySelector('.quote-container .quote-author'),
+                    document.querySelector('.mysterious-text'),
+                    document.querySelector('.consent-modal-text label')
+                ];
+
+                elementsToAdjust.forEach(el => {
+                    if (!el) return;
+
+                    if (!el.dataset.originalFontSize) {
+                        el.dataset.originalFontSize = window.getComputedStyle(el).fontSize;
+                    }
+
+                    const container = el.closest('.launch-message, .quote-container, .mysterious-text, .consent-modal-content');
+                    const containerWidth = container ? container.offsetWidth : el.offsetWidth;
+                    const textWidth = el.scrollWidth;
+
+                    let fontSize = parseFloat(el.dataset.originalFontSize);
+
+                    while (textWidth > containerWidth && fontSize > 8) { 
+                        fontSize *= 0.9;
+                        el.style.fontSize = fontSize + 'px';
+                        el.style.visibility = 'hidden'; 
+                        const newTextWidth = el.scrollWidth;
+                        el.style.visibility = 'visible';
+                        if (newTextWidth <= containerWidth) break;
+                    }
+
+                    if (textWidth <= containerWidth) {
+                        el.style.fontSize = el.dataset.originalFontSize;
+                    }
+                });
+            }
+
+            window.addEventListener('load', adjustTextFit);
+            window.addEventListener('resize', adjustTextFit);
+            adjustTextFit();
+        }
+
+        function createStars() {
+            const starField = document.getElementById('star-field');
+            const numStars = window.innerWidth > 768 ? 600 : 300; 
+            for (let i = 0; i < numStars; i++) {
+                const star = document.createElement('div');
+                const size = Math.random() * 3 + 1;
+                star.className = `star ${Math.random() > 0.7 ? 'bright' : Math.random() > 0.8 ? 'distant' : ''}`;
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.width = size + 'px';
+                star.style.height = star.style.width;
+                star.style.animationDelay = Math.random() * 5 + 's';
+                star.style.animationDuration = (Math.random() * 4 + 2) + 's';
+                starField.appendChild(star);
+            }
+        }
+
+        function getRandomDirection() {
+            const directions = [
+                { anim: 'fall-down', startPos: { left: Math.random() * 100 + '%', top: '-5%' }, vars: { '--dx': (Math.random() - 0.5) * 300 + 'px', '--dy': '0px', '--tail-angle': '-90deg', '--rotate': '45deg' } }, // Хвост вверх (против down)
+                { anim: 'fall-up', startPos: { left: Math.random() * 100 + '%', top: '105%' }, vars: { '--dx': (Math.random() - 0.5) * 300 + 'px', '--dy': '0px', '--tail-angle': '90deg', '--rotate': '225deg' } }, // Хвост вниз (против up)
+                { anim: 'fall-left', startPos: { left: '105%', top: Math.random() * 100 + '%' }, vars: { '--dx': '0px', '--dy': (Math.random() - 0.5) * 300 + 'px', '--tail-angle': '0deg', '--rotate': '135deg' } }, // Хвост вправо (против left)
+                { anim: 'fall-right', startPos: { left: '-5%', top: Math.random() * 100 + '%' }, vars: { '--dx': '0px', '--dy': (Math.random() - 0.5) * 300 + 'px', '--tail-angle': '180deg', '--rotate': '-45deg' } } // Хвост влево (против right)
+            ];
+            return directions[Math.floor(Math.random() * directions.length)];
+        }
+
+        function createShootingStars() {
+            const starField = document.getElementById('star-field');
+            const interval = window.innerWidth > 768 ? 1000 : 2000; 
+            setInterval(() => {
+                const dir = getRandomDirection();
+                const shootingStar = document.createElement('div');
+                shootingStar.className = 'shooting-star';
+                shootingStar.style.left = dir.startPos.left;
+                shootingStar.style.top = dir.startPos.top;
+                shootingStar.style.animationName = dir.anim;
+                shootingStar.style.animationDuration = (Math.random() * 3 + 2) + 's'; 
+                shootingStar.style.opacity = Math.random() * 0.8 + 0.2;
+                Object.entries(dir.vars).forEach(([key, value]) => {
+                    shootingStar.style.setProperty(key, value);
+                });
+                starField.appendChild(shootingStar);
+
+                setTimeout(() => {
+                    shootingStar.remove();
+                }, 5000);
+            }, interval + Math.random() * 1000);
+        }
+
+        function createDustParticles() {
+            const starField = document.getElementById('star-field');
+            const numDust = window.innerWidth > 768 ? 150 : 75;
+            for (let i = 0; i < numDust; i++) {
+                const dust = document.createElement('div');
+                dust.className = 'dust-particle';
+                dust.style.left = Math.random() * 100 + '%';
+                dust.style.top = Math.random() * 100 + '%';
+                dust.style.animationDelay = Math.random() * 40 + 's';
+                dust.style.animationDuration = (Math.random() * 20 + 20) + 's'; 
+                starField.appendChild(dust);
+            }
+        }
+
+        const mask = document.getElementById('mask');
+        mask.style.setProperty('--mouse-rotate', '0deg'); 
+
+        function trackMouse(e) {
+            if (window.innerWidth <= 768) return; 
+            const rect = mask.getBoundingClientRect();
+            const centerX = rect.left + rect.width / 2;
+
+            const deltaX = e.clientX - centerX;
+            const maxDistance = window.innerWidth / 2; 
+            const normalizedDistance = Math.min(Math.abs(deltaX) / maxDistance, 1);
+
+            const maxAngle = 45; 
+            const rotateAngle = (deltaX > 0 ? 1 : -1) * maxAngle * normalizedDistance;
+
+            mask.style.setProperty('--mouse-rotate', `${rotateAngle}deg`);
+        }
+
+        const maskStyle = document.createElement('style');
+        maskStyle.textContent = `
+            .anonymous-mask {
+                transform: translateY(var(--float-y, 0px)) rotateY(var(--float-y-rot, 0deg)) rotateX(var(--float-x-rot, 0deg)) rotate(var(--mouse-rotate, 0deg));
+            }
+        `;
+        document.head.appendChild(maskStyle);
+
+        document.addEventListener('mousemove', trackMouse);
+
+        window.addEventListener('resize', () => {
+        });
+    </script>
+
+</body>
+</html>
